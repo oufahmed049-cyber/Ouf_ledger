@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#070b14" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>عوف لتجارة وتوزيع اكسسوارات المحمول</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  :root {
+    --bg: #070b14;
+    --surface: #0e1525;
+    --surface-2: #141e33;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --line: rgba(255, 255, 255, 0.08);
+    --brand: #38bdf8;
+    --brand-2: #818cf8;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --bad: #f43f5e;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .glass {
+    background: rgba(14, 21, 37, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+
+  .btn {
+    border: none;
+    outline: none;
+    cursor: pointer;
+    transition: transform 0.14s ease, opacity 0.14s ease, background 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .input:focus { border-color: var(--brand); }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.18));
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #fff;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 15, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  #toastBox {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    width: min(92vw, 420px);
+  }
+  .toast-item {
+    background: #111827;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #f8fafc;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    text-align: center;
+  }
+
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .no-print { display: none !important; }
+    .card, .glass { background: #fff !important; color: #000 !important; border: 1px solid #ccc !important; box-shadow: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="glass sticky top-0 z-40 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-slate-950 text-lg font-black shrink-0 shadow-lg shadow-sky-500/20">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-black text-white truncate">عوف لتجارة وتوزيع اكسسوارات المحمول</h1>
+          <p class="text-[11px] text-slate-400 truncate">نظام إدارة حسابات العملاء والمدفوعات</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="syncPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="syncLabel">جاهز</span>
+        </span>
+        <button id="authActionBtn" onclick="handleTopAuthClick()" class="btn px-3.5 py-2 rounded-xl text-xs bg-sky-500 text-slate-950 hover:bg-sky-400">
+          <i class="fa-solid fa-lock"></i>
+          <span>دخول الأدمن</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- واجهة العميل عند فتح رابط خاص (?c=ID) -->
+    <section id="clientView" class="hidden space-y-5">
+      <div class="card p-5 sm:p-6 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/40">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/25 mb-2">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+              كشف حساب عميل
+            </span>
+            <h2 id="cvName" class="text-2xl font-black text-white">—</h2>
+            <p id="cvPhone" class="text-sm text-slate-400 mt-1" dir="ltr">—</p>
+            <p id="cvNotes" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="refreshCurrentView()" class="btn px-3.5 py-2 rounded-xl text-xs bg-white/10 text-white hover:bg-white/15">
+              <i class="fa-solid fa-rotate"></i>
+              <span>تحديث</span>
+            </button>
+            <button onclick="window.print()" class="btn px-3.5 py-2 rounded-xl text-xs bg-emerald-500 text-slate-950 hover:bg-emerald-400">
+              <i class="fa-solid fa-print"></i>
+              <span>طباعة</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-6">
+          <div class="p-4 rounded-2xl bg-black/30 border border-white/10">
+            <div class="text-xs text-slate-400">إجمالي المديونية / الفواتير</div>
+            <div id="cvDebit" class="text-xl font-black text-rose-400 mt-1">0.00 ج.م</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/30 border border-white/10">
+            <div class="text-xs text-slate-400">إجمالي المدفوعات</div>
+            <div id="cvCredit" class="text-xl font-black text-emerald-400 mt-1">0.00 ج.م</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/30 border border-white/10">
+            <div class="text-xs text-slate-400">الرصيد المتبقي الحالي</div>
+            <div id="cvBalance" class="text-xl font-black text-sky-400 mt-1">0.00 ج.م</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="text-base font-black text-white mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-sky-400"></i>
+          سجل الحركات والمعاملات
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-white/10 text-slate-400 text-xs">
+                <th class="py-3 px-3">التاريخ</th>
+                <th class="py-3 px-3">النوع</th>
+                <th class="py-3 px-3">البيان / التفاصيل</th>
+                <th class="py-3 px-3">المبلغ</th>
+              </tr>
+            </thead>
+            <tbody id="cvTxBody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- واجهة الأدمن الكاملة -->
+    <section id="adminView" class="space-y-6">
+
+      <!-- بطاقات الإحصائيات -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs">
+            <span>عدد العملاء</span>
+            <i class="fa-solid fa-users text-sky-400 text-sm"></i>
+          </div>
+          <div id="statClients" class="text-2xl font-black text-white mt-2">0</div>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs">
+            <span>إجمالي المديونيات</span>
+            <i class="fa-solid fa-file-invoice text-rose-400 text-sm"></i>
+          </div>
+          <div id="statTotalDebit" class="text-xl sm:text-2xl font-black text-rose-400 mt-2">0.00</div>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs">
+            <span>إجمالي المحصّل</span>
+            <i class="fa-solid fa-sack-dollar text-emerald-400 text-sm"></i>
+          </div>
+          <div id="statTotalCredit" class="text-xl sm:text-2xl font-black text-emerald-400 mt-2">0.00</div>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs">
+            <span>صافي المتبقي في السوق</span>
+            <i class="fa-solid fa-scale-balanced text-amber-400 text-sm"></i>
+          </div>
+          <div id="statNetBalance" class="text-xl sm:text-2xl font-black text-amber-300 mt-2">0.00</div>
+        </div>
+      </div>
+
+      <!-- شريط التبويبات والأزرار السريعة -->
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-white/10">
+          <button id="tabClientsBtn" onclick="switchTab('clients')" class="tab-btn active btn px-4 py-2 rounded-xl text-xs border border-transparent text-slate-300">
+            <i class="fa-solid fa-address-book"></i>
+            <span>العملاء والحسابات</span>
+          </button>
+          <button id="tabTxBtn" onclick="switchTab('transactions')" class="tab-btn btn px-4 py-2 rounded-xl text-xs border border-transparent text-slate-300">
+            <i class="fa-solid fa-receipt"></i>
+            <span>سجل العمليات</span>
+          </button>
+          <button id="tabSettingsBtn" onclick="switchTab('settings')" class="tab-btn btn px-4 py-2 rounded-xl text-xs border border-transparent text-slate-300">
+            <i class="fa-solid fa-gear"></i>
+            <span>الإعدادات والنسخ</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openTxModal('debit')" class="btn px-3.5 py-2.5 rounded-xl text-xs bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>إضافة مديونية</span>
+          </button>
+          <button onclick="openTxModal('credit')" class="btn px-3.5 py-2.5 rounded-xl text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span>تسجيل دفعة</span>
+          </button>
+          <button onclick="openClientModal()" class="btn px-4 py-2.5 rounded-xl text-xs bg-sky-500 text-slate-950 hover:bg-sky-400">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>عميل جديد</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- تبويب العملاء -->
+      <div id="tab-clients" class="space-y-4">
+        <div class="card p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="clientSearch" oninput="renderClients()" type="text" placeholder="ابحث باسم العميل أو رقم الهاتف..." class="input pr-10" />
+          </div>
+          <select id="balanceFilter" onchange="renderClients()" class="input sm:w-48">
+            <option value="all">كل العملاء</option>
+            <option value="due">عليه رصيد مستحق</option>
+            <option value="clear">خالص / بدون رصيد</option>
+          </select>
+        </div>
+
+        <div id="clientsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- تبويب سجل العمليات -->
+      <div id="tab-transactions" class="hidden space-y-4">
+        <div class="card p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
+          <input id="txSearch" oninput="renderTransactions()" type="text" placeholder="ابحث في العمليات باسم العميل أو البيان..." class="input flex-1" />
+          <select id="txTypeFilter" onchange="renderTransactions()" class="input sm:w-44">
+            <option value="all">كل الحركات</option>
+            <option value="debit">مديونيات فقط</option>
+            <option value="credit">دفعات فقط</option>
+          </select>
+        </div>
+
+        <div class="card p-4 sm:p-5">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-white/10 text-slate-400 text-xs">
+                  <th class="py-3 px-3">التاريخ</th>
+                  <th class="py-3 px-3">العميل</th>
+                  <th class="py-3 px-3">النوع</th>
+                  <th class="py-3 px-3">البيان</th>
+                  <th class="py-3 px-3">المبلغ</th>
+                  <th class="py-3 px-3 no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="allTxBody" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب الإعدادات -->
+      <div id="tab-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card p-5 space-y-4">
+          <h3 class="text-base font-black text-white flex items-center gap-2">
+            <i class="fa-solid fa-key text-sky-400"></i>
+            تغيير كلمة مرور الأدمن
+          </h3>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5">كلمة المرور الجديدة</label>
+            <input id="newAdminPassInput" type="password" placeholder="أدخل كلمة مرور جديدة..." class="input" />
+          </div>
+          <button onclick="saveAdminPassword()" class="btn px-4 py-2.5 rounded-xl text-xs bg-sky-500 text-slate-950 hover:bg-sky-400">
+            <i class="fa-solid fa-check"></i>
+            <span>حفظ كلمة المرور</span>
+          </button>
+        </div>
+
+        <div class="card p-5 space-y-4">
+          <h3 class="text-base font-black text-white flex items-center gap-2">
+            <i class="fa-solid fa-database text-emerald-400"></i>
+            النسخ الاحتياطي والمزامنة
+          </h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            يتم حفظ البيانات محلياً ومزامنتها تلقائياً مع قاعدة البيانات السحابية. يمكنك تصدير نسخة احتياطية JSON أو استيرادها في أي وقت.
+          </p>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="exportBackup()" class="btn px-4 py-2.5 rounded-xl text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25">
+              <i class="fa-solid fa-download"></i>
+              <span>تصدير نسخة احتياطية</span>
+            </button>
+            <label class="btn px-4 py-2.5 rounded-xl text-xs bg-white/10 text-white hover:bg-white/15 cursor-pointer">
+              <i class="fa-solid fa-upload"></i>
+              <span>استيراد ملف JSON</span>
+              <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- نافذة إضافة / تعديل عميل -->
+  <div id="clientModal" class="modal-backdrop">
+    <div class="card w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="clientModalTitle" class="text-base font-black text-white">إضافة عميل جديد</h3>
+        <button onclick="closeModal('clientModal')" class="text-slate-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <input id="editClientId" type="hidden" />
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">اسم العميل / المحل *</label>
+          <input id="clientNameInput" type="text" placeholder="مثال: محمود حسن - محل الأمل" class="input" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">رقم الهاتف</label>
+          <input id="clientPhoneInput" type="tel" placeholder="01xxxxxxxxx" class="input" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">ملاحظات</label>
+          <input id="clientNotesInput" type="text" placeholder="العنوان أو أي ملاحظات..." class="input" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeModal('clientModal')" class="btn px-4 py-2 rounded-xl text-xs bg-white/10 text-slate-300">إلغاء</button>
+        <button onclick="saveClient()" class="btn px-5 py-2 rounded-xl text-xs bg-sky-500 text-slate-950 hover:bg-sky-400">حفظ العميل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة عملية (مديونية أو دفعة) -->
+  <div id="txModal" class="modal-backdrop">
+    <div class="card w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="txModalTitle" class="text-base font-black text-white">تسجيل حركة مالية</h3>
+        <button onclick="closeModal('txModal')" class="text-slate-400 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">نوع الحركة</label>
+          <select id="txTypeInput" class="input">
+            <option value="debit">مديونية / فاتورة جديدة (+)</option>
+            <option value="credit">دفعة مسددة من العميل (-)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">اختر العميل *</label>
+          <select id="txClientInput" class="input"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">المبلغ (ج.م) *</label>
+          <input id="txAmountInput" type="number" step="0.01" min="0.01" placeholder="0.00" class="input" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">البيان / التفاصيل</label>
+          <input id="txNoteInput" type="text" placeholder="مثال: شواحن وكابلات - دفعة نقدية..." class="input" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">التاريخ</label>
+          <input id="txDateInput" type="date" class="input" dir="ltr" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeModal('txModal')" class="btn px-4 py-2 rounded-xl text-xs bg-white/10 text-slate-300">إلغاء</button>
+        <button onclick="saveTransaction()" class="btn px-5 py-2 rounded-xl text-xs bg-emerald-500 text-slate-950 hover:bg-emerald-400">حفظ العملية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل دخول الأدمن -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="card w-full max-w-sm p-6 space-y-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center mx-auto text-xl">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3 class="text-base font-black text-white">دخول لوحة الإدارة</h3>
+        <p class="text-xs text-slate-400">أدخل كلمة مرور الأدمن للمتابعة</p>
+      </div>
+      <input id="adminPassInput" type="password" placeholder="كلمة المرور..." class="input text-center" onkeydown="if(event.key==='Enter') verifyAdminLogin()" />
+      <div class="flex items-center gap-2">
+        <button onclick="closeModal('loginModal')" class="btn flex-1 py-2.5 rounded-xl text-xs bg-white/10 text-slate-300">إلغاء</button>
+        <button onclick="verifyAdminLogin()" class="btn flex-1 py-2.5 rounded-xl text-xs bg-sky-500 text-slate-950 hover:bg-sky-400">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+
+  <!-- Firebase Realtime Database SDK (Compat - غير حاجب للتحميل) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const STORAGE_KEY = 'ouf_ledger_data_v1';
+    const AUTH_KEY = 'ouf_ledger_admin_auth_v1';
+    const PASS_KEY = 'ouf_ledger_admin_pass_v1';
+
+    const firebaseConfig = {
+      databaseURL: "https://almotamayez-store-default-rtdb.firebaseio.com"
+    };
+
+    let dbRef = null;
+    let state = {
+      clients: [],
+      transactions: []
+    };
+    let isAdminLoggedIn = false;
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2400);
+    }
+
+    function setSyncStatus(mode, text) {
+      const pill = document.getElementById('syncPill');
+      const label = document.getElementById('syncLabel');
+      label.textContent = text;
+      if (mode === 'cloud') {
+        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5';
+        pill.firstElementChild.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else {
+        pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5';
+        pill.firstElementChild.className = 'w-2 h-2 rounded-full bg-amber-400';
+      }
+    }
+
+    function formatMoney(num) {
+      const val = Number(num || 0);
+      return val.toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.clients = Array.isArray(parsed.clients) ? parsed.clients : [];
+          state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+        }
+      } catch (e) {
+        console.warn('Local load error:', e);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          clients: state.clients,
+          transactions: state.transactions,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {
+        console.warn('Local save error:', e);
+      }
+    }
+
+    function persistState() {
+      saveLocalState();
+      renderAll();
+      if (dbRef) {
+        dbRef.set({
+          clients: state.clients,
+          transactions: state.transactions,
+          updatedAt: Date.now()
+        }).then(() => {
+          setSyncStatus('cloud', 'متصل بالسحابة');
+        }).catch(() => {
+          setSyncStatus('local', 'محلي فقط');
+        });
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (window.firebase && firebaseConfig.databaseURL) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          dbRef = firebase.database().ref('ouf_credit_ledger');
+          dbRef.on('value', (snap) => {
+            const val = snap.val();
+            if (val && (Array.isArray(val.clients) || Array.isArray(val.transactions))) {
+              state.clients = Array.isArray(val.clients) ? val.clients : [];
+              state.transactions = Array.isArray(val.transactions) ? val.transactions : [];
+              saveLocalState();
+              setSyncStatus('cloud', 'متصل بالسحابة');
+              renderAll();
+            } else {
+              setSyncStatus('cloud', 'سحابة جاهزة');
+            }
+          }, () => {
+            setSyncStatus('local', 'محلي فقط');
+          });
+        } else {
+          setSyncStatus('local', 'محلي فقط');
+        }
+      } catch (e) {
+        setSyncStatus('local', 'محلي فقط');
+      }
+    }
+
+    function getClientSummary(clientId) {
+      let debit = 0;
+      let credit = 0;
+      state.transactions.forEach(tx => {
+        if (tx.clientId === clientId) {
+          const amt = Number(tx.amount || 0);
+          if (tx.type === 'debit') debit += amt;
+          if (tx.type === 'credit') credit += amt;
+        }
+      });
+      return {
+        debit,
+        credit,
+        balance: debit - credit
+      };
+    }
+
+    function getClientLink(clientId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('c', clientId);
+      return url.toString();
+    }
+
+    function copyClientLink(clientId) {
+      const link = getClientLink(clientId);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          showToast('تم نسخ رابط كشف حساب العميل');
+        }).catch(() => {
+          prompt('انسخ رابط العميل:', link);
+        });
+      } else {
+        prompt('انسخ رابط العميل:', link);
+      }
+    }
+
+    function getQueryClientId() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('c');
+    }
+
+    function refreshCurrentView() {
+      const clientId = getQueryClientId();
+      if (clientId) {
+        document.getElementById('adminView').classList.add('hidden');
+        document.getElementById('clientView').classList.remove('hidden');
+        renderClientPortal(clientId);
+      } else {
+        document.getElementById('clientView').classList.add('hidden');
+        document.getElementById('adminView').classList.remove('hidden');
+        renderAll();
+      }
+      updateAuthButton();
+    }
+
+    function renderClientPortal(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) {
+        document.getElementById('cvName').textContent = 'العميل غير موجود أو جاري التحميل...';
+        document.getElementById('cvPhone').textContent = '';
+        document.getElementById('cvTxBody').innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">لا توجد بيانات متاحة لهذا الرابط</td></tr>';
+        return;
+      }
+
+      const sum = getClientSummary(clientId);
+      document.getElementById('cvName').textContent = client.name;
+      document.getElementById('cvPhone').textContent = client.phone ? `هاتف: ${client.phone}` : '';
+      document.getElementById('cvNotes').textContent = client.notes || '';
+      document.getElementById('cvDebit').textContent = formatMoney(sum.debit);
+      document.getElementById('cvCredit').textContent = formatMoney(sum.credit);
+      document.getElementById('cvBalance').textContent = formatMoney(sum.balance);
+
+      const txs = state.transactions
+        .filter(t => t.clientId === clientId)
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+      const tbody = document.getElementById('cvTxBody');
+      if (!txs.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">لا توجد حركات مسجلة حتى الآن</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = txs.map(tx => {
+        const isDebit = tx.type === 'debit';
+        return `
+          <tr>
+            <td class="py-3 px-3 text-slate-300 whitespace-nowrap" dir="ltr">${tx.date || '—'}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isDebit ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                ${isDebit ? 'مديونية (+)' : 'دفعة (-)'}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-slate-200">${tx.note || '—'}</td>
+            <td class="py-3 px-3 font-black whitespace-nowrap ${isDebit ? 'text-rose-400' : 'text-emerald-400'}">
+              ${formatMoney(tx.amount)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderStats() {
+      let totalDebit = 0;
+      let totalCredit = 0;
+      state.transactions.forEach(tx => {
+        const amt = Number(tx.amount || 0);
+        if (tx.type === 'debit') totalDebit += amt;
+        if (tx.type === 'credit') totalCredit += amt;
+      });
+      document.getElementById('statClients').textContent = state.clients.length;
+      document.getElementById('statTotalDebit').textContent = formatMoney(totalDebit);
+      document.getElementById('statTotalCredit').textContent = formatMoney(totalCredit);
+      document.getElementById('statNetBalance').textContent = formatMoney(totalDebit - totalCredit);
+    }
+
+    function renderClients() {
+      const q = (document.getElementById('clientSearch')?.value || '').trim().toLowerCase();
+      const filter = document.getElementById('balanceFilter')?.value || 'all';
+      const grid = document.getElementById('clientsGrid');
+
+      const filtered = state.clients.filter(c => {
+        const sum = getClientSummary(c.id);
+        const matchesQuery = !q ||
+          (c.name || '').toLowerCase().includes(q) ||
+          (c.phone || '').toLowerCase().includes(q);
+        if (!matchesQuery) return false;
+        if (filter === 'due') return sum.balance > 0;
+        if (filter === 'clear') return sum.balance <= 0;
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="card p-8 col-span-full text-center text-slate-400 space-y-2">
+            <i class="fa-solid fa-user-slash text-2xl opacity-60"></i>
+            <p class="text-sm font-bold">لا يوجد عملاء مطابقون للبحث</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const sum = getClientSummary(c.id);
+        const balanceColor = sum.balance > 0 ? 'text-rose-400' : 'text-emerald-400';
+        return `
+          <div class="card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-base font-black text-white">${c.name}</h4>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${sum.balance > 0 ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                  ${sum.balance > 0 ? 'عليه رصيد' : 'خالص'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400" dir="ltr">${c.phone || 'بدون رقم هاتف'}</p>
+              ${c.notes ? `<p class="text-xs text-slate-500">${c.notes}</p>` : ''}
+            </div>
+
+            <div class="p-3 rounded-xl bg-black/25 border border-white/5 flex items-center justify-between">
+              <span class="text-xs text-slate-400">الرصيد المتبقي</span>
+              <span class="text-sm font-black ${balanceColor}">${formatMoney(sum.balance)}</span>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="openTxModal('debit', '${c.id}')" class="btn flex-1 py-2 rounded-xl text-xs bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">
+                <i class="fa-solid fa-plus"></i>
+                <span>مديونية</span>
+              </button>
+              <button onclick="openTxModal('credit', '${c.id}')" class="btn flex-1 py-2 rounded-xl text-xs bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25">
+                <i class="fa-solid fa-minus"></i>
+                <span>دفعة</span>
+              </button>
+              <button onclick="copyClientLink('${c.id}')" title="نسخ رابط العميل" class="btn px-3 py-2 rounded-xl text-xs bg-sky-500/15 text-sky-300 hover:bg-sky-500/25">
+                <i class="fa-solid fa-link"></i>
+              </button>
+              <button onclick="openClientModal('${c.id}')" title="تعديل" class="btn px-3 py-2 rounded-xl text-xs bg-white/10 text-slate-200 hover:bg-white/15">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button onclick="deleteClient('${c.id}')" title="حذف" class="btn px-3 py-2 rounded-xl text-xs bg-white/5 text-rose-400 hover:bg-rose-500/15">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTransactions() {
+      const q = (document.getElementById('txSearch')?.value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('txTypeFilter')?.value || 'all';
+      const tbody = document.getElementById('allTxBody');
+
+      const clientMap = {};
+      state.clients.forEach(c => { clientMap[c.id] = c.name; });
+
+      const rows = state.transactions
+        .filter(tx => {
+          if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+          const cName = (clientMap[tx.clientId] || '').toLowerCase();
+          const note = (tx.note || '').toLowerCase();
+          return !q || cName.includes(q) || note.includes(q);
+        })
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">لا توجد حركات مطابقة</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(tx => {
+        const isDebit = tx.type === 'debit';
+        return `
+          <tr>
+            <td class="py-3 px-3 text-slate-300 whitespace-nowrap" dir="ltr">${tx.date || '—'}</td>
+            <td class="py-3 px-3 font-bold text-white whitespace-nowrap">${clientMap[tx.clientId] || 'عميل محذوف'}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isDebit ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                ${isDebit ? 'مديونية (+)' : 'دفعة (-)'}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-slate-300">${tx.note || '—'}</td>
+            <td class="py-3 px-3 font-black whitespace-nowrap ${isDebit ? 'text-rose-400' : 'text-emerald-400'}">${formatMoney(tx.amount)}</td>
+            <td class="py-3 px-3 no-print">
+              <button onclick="deleteTransaction('${tx.id}')" class="btn px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderStats();
+      renderClients();
+      renderTransactions();
+      if (getQueryClientId()) {
+        renderClientPortal(getQueryClientId());
+      }
+    }
+
+    function switchTab(tab) {
+      ['clients', 'transactions', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}Btn`);
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openClientModal(clientId = null) {
+      if (!isAdminLoggedIn) {
+        openModal('loginModal');
+        return;
+      }
+      const editId = document.getElementById('editClientId');
+      const nameInput = document.getElementById('clientNameInput');
+      const phoneInput = document.getElementById('clientPhoneInput');
+      const notesInput = document.getElementById('clientNotesInput');
+      const title = document.getElementById('clientModalTitle');
+
+      if (clientId) {
+        const c = state.clients.find(item => item.id === clientId);
+        if (!c) return;
+        title.textContent = 'تعديل بيانات العميل';
+        editId.value = c.id;
+        nameInput.value = c.name || '';
+        phoneInput.value = c.phone || '';
+        notesInput.value = c.notes || '';
+      } else {
+        title.textContent = 'إضافة عميل جديد';
+        editId.value = '';
+        nameInput.value = '';
+        phoneInput.value = '';
+        notesInput.value = '';
+      }
+      openModal('clientModal');
+    }
+
+    function saveClient() {
+      const editId = document.getElementById('editClientId').value.trim();
+      const name = document.getElementById('clientNameInput').value.trim();
+      const phone = document.getElementById('clientPhoneInput').value.trim();
+      const notes = document.getElementById('clientNotesInput').value.trim();
+
+      if (!name) {
+        showToast('من فضلك أدخل اسم العميل');
+        return;
+      }
+
+      if (editId) {
+        const idx = state.clients.findIndex(c => c.id === editId);
+        if (idx !== -1) {
+          state.clients[idx] = { ...state.clients[idx], name, phone, notes };
+        }
+        showToast('تم تحديث بيانات العميل');
+      } else {
+        state.clients.push({
+          id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          phone,
+          notes,
+          createdAt: Date.now()
+        });
+        showToast('تم إضافة العميل بنجاح');
+      }
+
+      closeModal('clientModal');
+      persistState();
+    }
+
+    function deleteClient(clientId) {
+      if (!isAdminLoggedIn) {
+        openModal('loginModal');
+        return;
+      }
+      if (!confirm('هل أنت متأكد من حذف هذا العميل وجميع حركاته؟')) return;
+      state.clients = state.clients.filter(c => c.id !== clientId);
+      state.transactions = state.transactions.filter(t => t.clientId !== clientId);
+      showToast('تم حذف العميل');
+      persistState();
+    }
+
+    function openTxModal(type = 'debit', preselectClientId = '') {
+      if (!isAdminLoggedIn) {
+        openModal('loginModal');
+        return;
+      }
+      if (!state.clients.length) {
+        showToast('أضف عميلاً أولاً قبل تسجيل عملية');
+        openClientModal();
+        return;
+      }
+
+      const select = document.getElementById('txClientInput');
+      select.innerHTML = state.clients
+        .map(c => `<option value="${c.id}">${c.name}</option>`)
+        .join('');
+
+      if (preselectClientId) {
+        select.value = preselectClientId;
+      }
+
+      document.getElementById('txTypeInput').value = type;
+      document.getElementById('txAmountInput').value = '';
+      document.getElementById('txNoteInput').value = '';
+      document.getElementById('txDateInput').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('txModalTitle').textContent = type === 'debit' ? 'إضافة مديونية جديدة' : 'تسجيل دفعة من عميل';
+
+      openModal('txModal');
+    }
+
+    function saveTransaction() {
+      const type = document.getElementById('txTypeInput').value;
+      const clientId = document.getElementById('txClientInput').value;
+      const amount = parseFloat(document.getElementById('txAmountInput').value);
+      const note = document.getElementById('txNoteInput').value.trim();
+      const date = document.getElementById('txDateInput').value || new Date().toISOString().slice(0, 10);
+
+      if (!clientId || isNaN(amount) || amount <= 0) {
+        showToast('من فضلك اختر العميل وأدخل مبلغاً صحيحاً');
+        return;
+      }
+
+      state.transactions.push({
+        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        clientId,
+        type,
+        amount,
+        note,
+        date,
+        createdAt: Date.now()
+      });
+
+      closeModal('txModal');
+      showToast('تم حفظ العملية بنجاح');
+      persistState();
+    }
+
+    function deleteTransaction(txId) {
+      if (!isAdminLoggedIn) {
+        openModal('loginModal');
+        return;
+      }
+      if (!confirm('حذف هذه العملية؟')) return;
+      state.transactions = state.transactions.filter(t => t.id !== txId);
+      showToast('تم حذف العملية');
+      persistState();
+    }
+
+    function getAdminPassword() {
+      return localStorage.getItem(PASS_KEY) || '1234';
+    }
+
+    function saveAdminPassword() {
+      if (!isAdminLoggedIn) {
+        openModal('loginModal');
+        return;
+      }
+      const val = document.getElementById('newAdminPassInput').value.trim();
+      if (!val || val.length < 3) {
+        showToast('أدخل كلمة مرور من 3 أحرف أو أرقام على الأقل');
+        return;
+      }
+      localStorage.setItem(PASS_KEY, val);
+      document.getElementById('newAdminPassInput').value = '';
+      showToast('تم تحديث كلمة المرور');
+    }
+
+    function verifyAdminLogin() {
+      const entered = document.getElementById('adminPassInput').value;
+      if (entered === getAdminPassword()) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem(AUTH_KEY, '1');
+        document.getElementById('adminPassInput').value = '';
+        closeModal('loginModal');
+        updateAuthButton();
+        showToast('تم تسجيل الدخول كأدمن');
+      } else {
+        showToast('كلمة المرور غير صحيحة');
+      }
+    }
+
+    function handleTopAuthClick() {
+      if (getQueryClientId()) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('c');
+        window.location.href = url.toString();
+        return;
+      }
+      if (isAdminLoggedIn) {
+        isAdminLoggedIn = false;
+        sessionStorage.removeItem(AUTH_KEY);
+        updateAuthButton();
+        showToast('تم تسجيل الخروج من وضع الأدمن');
+      } else {
+        openModal('loginModal');
+      }
+    }
+
+    function updateAuthButton() {
+      const btn = document.getElementById('authActionBtn');
+      if (getQueryClientId()) {
+        btn.innerHTML = '<i class="fa-solid fa-gauge"></i><span>لوحة الأدمن</span>';
+        return;
+      }
+      if (isAdminLoggedIn) {
+        btn.innerHTML = '<i class="fa-solid fa-unlock"></i><span>وضع الأدمن مفعل</span>';
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-lock"></i><span>دخول الأدمن</span>';
+      }
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify({
+        app: 'ouf-ledger',
+        exportedAt: new Date().toISOString(),
+        clients: state.clients,
+        transactions: state.transactions
+      }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ouf-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.clients) && Array.isArray(parsed.transactions)) {
+            state.clients = parsed.clients;
+            state.transactions = parsed.transactions;
+            persistState();
+            showToast('تم استيراد النسخة الاحتياطية بنجاح');
+          } else {
+            showToast('صيغة الملف غير متوافقة');
+          }
+        } catch {
+          showToast('تعذر قراءة ملف النسخة الاحتياطية');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    (function boot() {
+      isAdminLoggedIn = sessionStorage.getItem(AUTH_KEY) === '1';
+      loadLocalState();
+      refreshCurrentView();
+      initFirebaseSync();
+    })();
+  </script>
+</body>
+</html>
