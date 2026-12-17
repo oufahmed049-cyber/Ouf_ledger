@@ -4,7 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#070b14" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="دفتر عوف" />
+<link id="pwa-manifest" rel="manifest" />
 <title>عوف لتجارة وتوزيع اكسسوارات المحمول</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -313,7 +316,7 @@
       <!-- تبويب سجل العمليات -->
       <div id="tab-transactions" class="hidden space-y-4">
         <div class="card p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
-          <input id="txSearch" oninput="renderTransactions()" type="text" placeholder="ابحث في العمليات باسم العميل أو البيان..." class="input flex-1" />
+          <input id="txSearch" oninput="renderTransactions()" type="text" placeholder="ابحث في العمليات باسم العميل أو طريقة الدفع أو البيان..." class="input flex-1" />
           <select id="txTypeFilter" onchange="renderTransactions()" class="input sm:w-44">
             <option value="all">كل الحركات</option>
             <option value="debit">مديونيات فقط</option>
@@ -425,9 +428,16 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-slate-400 mb-1">نوع الحركة</label>
-          <select id="txTypeInput" class="input">
+          <select id="txTypeInput" onchange="togglePaymentMethodField()" class="input">
             <option value="debit">مديونية / فاتورة جديدة (+)</option>
             <option value="credit">دفعة مسددة من العميل (-)</option>
+          </select>
+        </div>
+        <div id="paymentMethodWrap" class="hidden">
+          <label class="block text-xs text-slate-400 mb-1">طريقة الدفع</label>
+          <select id="txPaymentMethodInput" class="input">
+            <option value="كاش">كاش</option>
+            <option value="انستا باي">انستا باي</option>
           </select>
         </div>
         <div>
@@ -440,7 +450,7 @@
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">البيان / التفاصيل</label>
-          <input id="txNoteInput" type="text" placeholder="مثال: شواحن وكابلات - دفعة نقدية..." class="input" />
+          <input id="txNoteInput" type="text" placeholder="مثال: شواحن وكابلات - دفعة..." class="input" />
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">التاريخ</label>
@@ -523,6 +533,30 @@
     function formatMoney(num) {
       const val = Number(num || 0);
       return val.toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+    }
+
+    function formatTxDetails(tx) {
+      const parts = [];
+      if (tx.type === 'credit' && tx.paymentMethod) {
+        parts.push(`دفع: ${tx.paymentMethod}`);
+      }
+      if (tx.note) {
+        parts.push(tx.note);
+      }
+      return parts.length ? parts.join(' - ') : '—';
+    }
+
+    function togglePaymentMethodField() {
+      const type = document.getElementById('txTypeInput').value;
+      const wrap = document.getElementById('paymentMethodWrap');
+      const title = document.getElementById('txModalTitle');
+      if (type === 'credit') {
+        wrap.classList.remove('hidden');
+        title.textContent = 'تسجيل دفعة من عميل';
+      } else {
+        wrap.classList.add('hidden');
+        title.textContent = 'إضافة مديونية جديدة';
+      }
     }
 
     function loadLocalState() {
@@ -687,7 +721,7 @@
                 ${isDebit ? 'مديونية (+)' : 'دفعة (-)'}
               </span>
             </td>
-            <td class="py-3 px-3 text-slate-200">${tx.note || '—'}</td>
+            <td class="py-3 px-3 text-slate-200">${formatTxDetails(tx)}</td>
             <td class="py-3 px-3 font-black whitespace-nowrap ${isDebit ? 'text-rose-400' : 'text-emerald-400'}">
               ${formatMoney(tx.amount)}
             </td>
@@ -794,7 +828,8 @@
           if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
           const cName = (clientMap[tx.clientId] || '').toLowerCase();
           const note = (tx.note || '').toLowerCase();
-          return !q || cName.includes(q) || note.includes(q);
+          const method = (tx.paymentMethod || '').toLowerCase();
+          return !q || cName.includes(q) || note.includes(q) || method.includes(q);
         })
         .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 
@@ -814,7 +849,7 @@
                 ${isDebit ? 'مديونية (+)' : 'دفعة (-)'}
               </span>
             </td>
-            <td class="py-3 px-3 text-slate-300">${tx.note || '—'}</td>
+            <td class="py-3 px-3 text-slate-300">${formatTxDetails(tx)}</td>
             <td class="py-3 px-3 font-black whitespace-nowrap ${isDebit ? 'text-rose-400' : 'text-emerald-400'}">${formatMoney(tx.amount)}</td>
             <td class="py-3 px-3 no-print">
               <button onclick="deleteTransaction('${tx.id}')" class="btn px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">
@@ -945,16 +980,18 @@
       }
 
       document.getElementById('txTypeInput').value = type;
+      document.getElementById('txPaymentMethodInput').value = 'كاش';
+      togglePaymentMethodField();
       document.getElementById('txAmountInput').value = '';
       document.getElementById('txNoteInput').value = '';
       document.getElementById('txDateInput').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('txModalTitle').textContent = type === 'debit' ? 'إضافة مديونية جديدة' : 'تسجيل دفعة من عميل';
 
       openModal('txModal');
     }
 
     function saveTransaction() {
       const type = document.getElementById('txTypeInput').value;
+      const paymentMethod = type === 'credit' ? document.getElementById('txPaymentMethodInput').value : '';
       const clientId = document.getElementById('txClientInput').value;
       const amount = parseFloat(document.getElementById('txAmountInput').value);
       const note = document.getElementById('txNoteInput').value.trim();
@@ -969,6 +1006,7 @@
         id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         clientId,
         type,
+        paymentMethod,
         amount,
         note,
         date,
@@ -1099,6 +1137,50 @@
       loadLocalState();
       refreshCurrentView();
       initFirebaseSync();
+    })();
+  </script>
+
+  <!-- تفعيل التثبيت كتطبيق (PWA: Manifest + Service Worker) -->
+  <script>
+    (function () {
+      const svg = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#070b14"/><circle cx="256" cy="256" r="145" fill="#141e33" stroke="#38bdf8" stroke-width="20"/><text x="256" y="295" text-anchor="middle" fill="#f8fafc" font-size="145" font-family="Arial,sans-serif" font-weight="bold">ع</text></svg>');
+      const manifest = {
+        name: "عوف لتجارة وتوزيع اكسسوارات المحمول",
+        short_name: "دفتر عوف",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#070b14",
+        theme_color: "#070b14",
+        dir: "rtl",
+        lang: "ar",
+        icons: [
+          {
+            src: "data:image/svg+xml," + svg,
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const link = document.getElementById("pwa-manifest");
+      if (link) {
+        link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      }
+
+      if ("serviceWorker" in navigator) {
+        const sw = `
+          self.addEventListener("install", () => self.skipWaiting());
+          self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener("fetch", (e) => {
+            if (e.request.method !== "GET") return;
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const blobUrl = URL.createObjectURL(new Blob([sw], { type: "application/javascript" }));
+        navigator.serviceWorker.register(blobUrl).catch(() => {});
+      }
     })();
   </script>
 </body>
